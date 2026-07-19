@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "BrandVoice",
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": ["/Users/ramyapriyasivasankar/Downloads/BrandVoice-main/start.sh"],
+      "port": 5050,
+      "autoPort": true
+    },
+    {
+      "name": "journal",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "/Users/ramyapriyasivasankar/journal-portfolio"],
+      "port": 3000
+    },
+    {
+      "name": "cloudvision",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "/Users/ramyapriyasivasankar/Downloads/BrandVoice-main/cloudvision-ai"],
+      "port": 4173
+    }
+  ]
+}

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BrandVoice</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f4f0e8;
+      --surface:  #faf8f4;
+      --panel:    #ffffff;
+      --border:   #ddd9d0;
+      --ink:      #2b2825;
+      --ink-2:    #6b6560;
+      --ink-3:    #a09890;
+      --sage:     #7a8c7a;
+      --clay:     #b5826a;
+      --stone:    #9a9488;
+      --pos:      #6e9e84;
+      --neg:      #b5726a;
+      --neu:      #8a8ea8;
+      --radius:   14px;
+      --shadow:   0 2px 16px rgba(43,40,37,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(244,240,232,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+    }
+    .brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .brand em { font-style: italic; color: var(--sage); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav a {
+      font-size: 0.78rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none; color: var(--ink-2);
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--ink); }
+
+    /* ── LAYOUT ── */
+    .page { max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 5rem 0 3.5rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end;
+    }
+    .hero-left h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 400;
+      line-height: 1.15;
+    }
+    .hero-left h1 em { font-style: italic; color: var(--sage); }
+    .hero-sub {
+      margin-top: 1rem; font-size: 0.95rem;
+      color: var(--ink-2); font-weight: 300; line-height: 1.8;
+    }
+    .hero-right {
+      display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-end;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.4rem;
+      min-width: 160px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem; line-height: 1;
+    }
+    .kpi-lbl { font-size: 0.72rem; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.25rem; }
+    .kpi.pos .kpi-val { color: var(--pos); }
+    .kpi.neg .kpi-val { color: var(--neg); }
+    .kpi.neu .kpi-val { color: var(--neu); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px; background: var(--border);
+      margin: 0.5rem 0 3rem;
+    }
+
+    /* ── SECTION HEADER ── */
+    .sec-head {
+      display: flex; align-items: baseline; gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .sec-head h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem; font-weight: 400;
+    }
+    .sec-head span { font-size: 0.75rem; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* ── ANALYZER ── */
+    .analyzer {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    #txt {
+      width: 100%;
+      min-height: 110px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.05rem;
+      color: var(--ink);
+      background: var(--bg);
+      resize: vertical; outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.7;
+    }
+    #txt::placeholder { color: var(--ink-3); font-style: italic; }
+    #txt:focus { border-color: var(--sage); }
+
+    .analyzer-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 0.9rem; gap: 1rem; flex-wrap: wrap;
+    }
+    .char-c { font-size: 0.75rem; color: var(--ink-3); }
+
+    .btn {
+      background: var(--ink); color: #fff;
+      border: none; border-radius: 50px;
+      padding: 0.65rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; transition: background 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: #44403c; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn.outline {
+      background: transparent; color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn.outline:hover { background: var(--bg); }
+    .btn.sage { background: var(--sage); }
+    .btn.sage:hover { background: #627562; }
+
+    /* RESULT */
+    #result { display: none; margin-top: 1.2rem; }
+    .result-row {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;
+    }
+    .badge {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem; font-weight: 400;
+      min-width: 100px;
+    }
+    .badge.Positive { color: var(--pos); }
+    .badge.Negative { color: var(--neg); }
+    .badge.Neutral  { color: var(--neu); }
+    .metrics { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .m { display: flex; flex-direction: column; }
+    .m-v { font-family: 'DM Serif Display', serif; font-size: 1.3rem; }
+    .m-l { font-size: 0.7rem; color: var(--ink-3); letter-spacing: 0.07em; text-transform: uppercase; margin-top: 0.1rem; }
+    .pol-bar { flex: 1; min-width: 120px; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .pol-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease, background 0.4s; }
+
+    /* ── CHARTS GRID ── */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+    }
+    .chart-grid .wide { grid-column: span 2; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.4rem 1.6rem;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      font-size: 0.73rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ink-3); margin-bottom: 1.1rem;
+    }
+    .card canvas { max-height: 220px; }
+
+    /* ── EMOTION WHEEL ── */
+    .wheel-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    }
+    .wheel-row canvas { max-height: 200px; }
+
+    /* ── TIMELINE ── */
+    #chart-timeline { max-height: 200px; }
+
+    /* ── TOP POSTS ── */
+    .posts { display: flex; flex-direction: column; gap: 0.9rem; }
+    .post-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.1rem 1.4rem;
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      box-shadow: var(--shadow); transition: transform 0.15s;
+    }
+    .post-card:hover { transform: translateY(-2px); }
+    .post-chip {
+      padding: 0.25rem 0.8rem; border-radius: 20px;
+      font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em;
+      white-space: nowrap; flex-shrink: 0; margin-top: 0.15rem;
+    }
+    .post-chip.Positive { background: #e6f2ec; color: var(--pos); }
+    .post-chip.Negative { background: #f2e6e6; color: var(--neg); }
+    .post-chip.Neutral  { background: #ebebf5; color: var(--neu); }
+    .post-body { flex: 1; }
+    .post-text { font-family: 'DM Serif Display', serif; font-size: 0.97rem; line-height: 1.6; }
+    .post-meta { font-size: 0.72rem; color: var(--ink-3); margin-top: 0.35rem; }
+
+    /* ── CSV UPLOAD ── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+      background: var(--panel);
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .drop-zone.drag-over { border-color: var(--sage); background: #f0f4f0; }
+    .drop-icon { font-size: 2.4rem; margin-bottom: 0.8rem; opacity: 0.5; }
+    .drop-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--ink-2); }
+    .drop-sub { font-size: 0.8rem; color: var(--ink-3); margin-top: 0.4rem; }
+    #file-input { display: none; }
+
+    /* Upload results */
+    #upload-result { display: none; margin-top: 1.5rem; }
+    .upload-summary {
+      display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem;
+    }
+    .up-kpi {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0.8rem 1.2rem;
+      flex: 1; min-width: 100px; box-shadow: var(--shadow);
+    }
+    .up-kpi .v { font-family: 'DM Serif Display', serif; font-size: 1.5rem; }
+    .up-kpi .l { font-size: 0.7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.07em; }
+
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: 0.82rem; }
+    th {
+      background: var(--bg); padding: 0.7rem 1rem;
+      text-align: left; font-weight: 500;
+      font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--ink-3); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); color: var(--ink); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg); }
+    .chip-s {
+      display: inline-block; padding: 0.18rem 0.6rem;
+      border-radius: 12px; font-size: 0.68rem; font-weight: 500;
+    }
+    .chip-s.Positive { background: #e6f2ec; color: var(--pos); }
+    .chip-s.Negative { background: #f2e6e6; color: var(--neg); }
+    .chip-s.Neutral  { background: #ebebf5; color: var(--neu); }
+
+    .export-row { display: flex; gap: 0.8rem; margin-top: 1.2rem; flex-wrap: wrap; }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 5rem; padding: 2.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.78rem; color: var(--ink-3);
+    }
+    footer .brand { font-family: 'DM Serif Display', serif; font-size: 1.1rem; display: block; margin-bottom: 0.3rem; color: var(--ink-2); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.4s ease forwards; }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .chart-grid .wide { grid-column: span 1; }
+      .wheel-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="brand">Brand<em>Voice</em></div>
+  <ul>
+    <li><a href="#analyze">Analyze</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#upload">Upload CSV</a></li>
+    <li><a href="#posts">Top Posts</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <h1>Sentiment<br/>made <em>legible</em></h1>
+      <p class="hero-sub">BrandVoice reads emotional signals across social platforms — quietly, clearly, honestly.</p>
+    </div>
+    <div class="hero-right">
+      <div class="kpi">
+        <div class="kpi-val">{{ stats.total_posts }}</div>
+        <div class="kpi-lbl">Posts analysed</div>
+      </div>
+      {% for lbl, cnt in stats.sentiment_counts.items() %}
+      <div class="kpi {% if lbl=='Positive' %}pos{% elif lbl=='Negative' %}neg{% else %}neu{% endif %}">
+        <div class="kpi-val">{{ cnt }}</div>
+        <div class="kpi-lbl">{{ lbl }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- LIVE ANALYZER -->
+  <section id="analyze" style="margin-bottom:3rem">
+    <div class="sec-head">
+      <h2>Live Analyzer</h2>
+      <span>Type any text</span>
+    </div>
+    <div class="analyzer">
+      <textarea id="txt" placeholder="Write or paste a social media post here…"></textarea>
+      <div class="analyzer-foot">
+        <span class="char-c" id="cc">0 characters</span>
+        <button class="btn" id="btn-a" onclick="doAnalyze()">Analyze</button>
+      </div>
+      <div id="result">
+        <div class="result-row">
+          <div class="badge" id="r-lbl">—</div>
+          <div class="metrics">
+            <div class="m"><span class="m-v" id="r-pol">—</span><span class="m-l">Polarity</span></div>
+            <div class="m"><span class="m-v" id="r-sub">—</span><span class="m-l">Subjectivity</span></div>
+            <div class="m"><span class="m-v" id="r-sc">—</span><span class="m-l">Confidence</span></div>
+          </div>
+          <div class="pol-bar"><div class="pol-fill" id="r-bar"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" style="margin-bottom:3rem">
+    <div class="sec-head">
+      <h2>Dataset Dashboard</h2>
+      <span>{{ stats.total_posts }} real posts · 3 platforms</span>
+    </div>
+
+    <!-- Row 1 -->
+    <div class="chart-grid" style="margin-bottom:1.2rem">
+      <div class="card">
+        <h3>Sentiment Split</h3>
+        <canvas id="c-sent"></canvas>
+      </div>
+      <div class="card">
+        <h3>Platform Breakdown</h3>
+        <canvas id="c-plat"></canvas>
+      </div>
+      <div class="card">
+        <h3>Topic Categories</h3>
+        <canvas id="c-topic"></canvas>
+      </div>
+    </div>
+
+    <!-- Row 2 — Timeline wide + engagement -->
+    <div class="chart-grid" style="margin-bottom:1.2rem">
+      <div class="card wide">
+        <h3>Sentiment Timeline (Monthly)</h3>
+        <canvas id="chart-timeline"></canvas>
+      </div>
+      <div class="card">
+        <h3>Avg Engagement</h3>
+        <canvas id="c-eng"></canvas>
+      </div>
+    </div>
+
+    <!-- Emotion Wheel -->
+    <div class="sec-head" style="margin-bottom:1rem;margin-top:2rem">
+      <h2>Emotion Wheel</h2>
+      <span>Per platform · real data</span>
+    </div>
+    <div class="wheel-row">
+      {% for plat in stats.platforms %}
+      <div class="card">
+        <h3>{{ plat }}</h3>
+        <canvas id="ew-{{ plat }}"></canvas>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Tox / sarcasm pills -->
+    <div style="display:flex;gap:1rem;margin-top:1.2rem;flex-wrap:wrap">
+      <div class="card" style="flex:1;min-width:160px">
+        <h3>Avg Toxicity Score</h3>
+        <div style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--clay)">{{ stats.tox_avg }}</div>
+      </div>
+      <div class="card" style="flex:1;min-width:160px">
+        <h3>Sarcasm Detected</h3>
+        <div style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--stone)">{{ stats.sarcasm_pct }}%</div>
+      </div>
+      <div class="card" style="flex:2;min-width:220px;display:flex;flex-direction:column;justify-content:space-between">
+        <h3>Export Master Report</h3>
+        <div style="margin-top:0.6rem">
+          <p style="font-size:0.82rem;color:var(--ink-2);margin-bottom:0.8rem">Download a full CSV summary of the dataset — sentiment counts, engagement, top posts.</p>
+          <button class="btn sage" onclick="exportSummary()">Download Report CSV</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP POSTS -->
+  <section id="posts" style="margin-bottom:3rem">
+    <div class="sec-head">
+      <h2>Top Engaging Posts</h2>
+      <span>Highest engagement score</span>
+    </div>
+    <div class="posts">
+      {% for p in stats.top_posts %}
+      <div class="post-card fade-up">
+        <div>
+          <span class="post-chip {{ p.sentiment_label }}">{{ p.sentiment_label }}</span>
+        </div>
+        <div class="post-body">
+          <div class="post-text">{{ p.post_text[:200] }}{% if p.post_text|length > 200 %}…{% endif %}</div>
+          <div class="post-meta">{{ p.platform }} · {{ p.emotion_label }} · ⚡ {{ p.engagement_score }} · ☠ tox {{ p.toxicity_score }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- CSV UPLOAD -->
+  <section id="upload" style="margin-bottom:3rem">
+    <div class="sec-head">
+      <h2>Upload Your CSV</h2>
+      <span>Drag-and-drop · instant sentiment</span>
+    </div>
+
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <div class="drop-icon">⇪</div>
+      <div class="drop-title">Drop a CSV file here</div>
+      <div class="drop-sub">or click to browse · up to 500 rows analysed · columns auto-detected</div>
+    </div>
+    <input type="file" id="file-input" accept=".csv"/>
+
+    <div id="upload-result">
+      <div class="upload-summary" id="up-summary"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem">
+        <div class="card"><h3>Sentiment Split</h3><canvas id="c-up-sent" style="max-height:180px"></canvas></div>
+        <div class="card"><h3>Polarity Distribution</h3><canvas id="c-up-pol" style="max-height:180px"></canvas></div>
+      </div>
+      <div class="table-wrap">
+        <table id="up-table">
+          <thead id="up-head"></thead>
+          <tbody id="up-body"></tbody>
+        </table>
+      </div>
+      <div class="export-row">
+        <button class="btn sage" id="btn-export-full" onclick="exportFull()">Download Analysed CSV</button>
+        <span style="font-size:0.78rem;color:var(--ink-3);align-self:center">All rows with BrandVoice sentiment columns appended</span>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page -->
+
+<footer>
+  <span class="brand">Brand<em>Voice</em></span>
+  Sentiment Intelligence · TextBlob · Flask · Real Data
+</footer>
+
+<script>
+// ── DATA from server ──────────────────────────────────────────────────────
+const D = {{ stats | tojson }};
+
+// ── CHART DEFAULTS ────────────────────────────────────────────────────────
+const F = { family: "'DM Sans', sans-serif", size: 11 };
+const tickStyle = { font: F, color: '#a09890' };
+const gridStyle = { color: '#ddd9d0' };
+const legendStyle = { labels: { font: { family: "'DM Sans', sans-serif", size: 12 }, color: '#2b2825', boxWidth: 12, padding: 14 } };
+
+const SENT_COLORS = { Positive: '#6e9e84', Neutral: '#8a8ea8', Negative: '#b5726a' };
+const PAL = ['#7a8c7a','#b5826a','#9a9488','#a8b4a8','#c4a894','#8aa4a4','#b4a47a','#a47a8a'];
+
+function makeBar(id, labels, data, colors, horizontal=false) {
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: colors || PAL, borderRadius: 7, borderSkipped: false }] },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: tickStyle, grid: gridStyle },
+        y: { ticks: tickStyle, grid: gridStyle }
+      }
+    }
+  });
+}
+
+// Sentiment donut
+new Chart(document.getElementById('c-sent'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(D.sentiment_counts),
+    datasets: [{ data: Object.values(D.sentiment_counts),
+      backgroundColor: Object.keys(D.sentiment_counts).map(k => SENT_COLORS[k]),
+      borderWidth: 0, hoverOffset: 6 }]
+  },
+  options: { cutout: '68%', plugins: legendStyle }
+});
+
+// Platform
+makeBar('c-plat', Object.keys(D.platform_counts), Object.values(D.platform_counts));
+
+// Topics horizontal
+makeBar('c-topic', Object.keys(D.topic_counts), Object.values(D.topic_counts), PAL, true);
+
+// Timeline
+new Chart(document.getElementById('chart-timeline'), {
+  type: 'line',
+  data: {
+    labels: D.timeline_labels,
+    datasets: [
+      { label: 'Positive', data: D.timeline_data.Positive, borderColor: '#6e9e84', backgroundColor: '#6e9e8422', tension: 0.4, fill: true, borderWidth: 2, pointRadius: 0 },
+      { label: 'Neutral',  data: D.timeline_data.Neutral,  borderColor: '#8a8ea8', backgroundColor: '#8a8ea822', tension: 0.4, fill: true, borderWidth: 2, pointRadius: 0 },
+      { label: 'Negative', data: D.timeline_data.Negative, borderColor: '#b5726a', backgroundColor: '#b5726a22', tension: 0.4, fill: true, borderWidth: 2, pointRadius: 0 },
+    ]
+  },
+  options: {
+    plugins: legendStyle,
+    scales: { x: { ticks: { ...tickStyle, maxTicksLimit: 8 }, grid: gridStyle }, y: { ticks: tickStyle, grid: gridStyle } }
+  }
+});
+
+// Engagement
+const engL = Object.keys(D.eng_by_sentiment);
+makeBar('c-eng', engL, Object.values(D.eng_by_sentiment), engL.map(k => SENT_COLORS[k]));
+
+// Emotion Wheels
+D.platforms.forEach(plat => {
+  new Chart(document.getElementById('ew-' + plat), {
+    type: 'radar',
+    data: {
+      labels: D.emotions,
+      datasets: [{
+        data: D.emotion_wheel[plat],
+        backgroundColor: 'rgba(122,140,122,0.18)',
+        borderColor: '#7a8c7a',
+        borderWidth: 2,
+        pointBackgroundColor: '#7a8c7a',
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          ticks: { font: F, color: '#a09890', backdropColor: 'transparent', stepSize: 50 },
+          grid: { color: '#ddd9d0' },
+          pointLabels: { font: { family: "'DM Sans', sans-serif", size: 12 }, color: '#2b2825' },
+          suggestedMin: 0,
+        }
+      }
+    }
+  });
+});
+
+// ── ANALYZER ─────────────────────────────────────────────────────────────
+const txt = document.getElementById('txt');
+txt.addEventListener('input', () => document.getElementById('cc').textContent = txt.value.length + ' characters');
+txt.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') doAnalyze(); });
+
+async function doAnalyze() {
+  const t = txt.value.trim(); if (!t) return;
+  const btn = document.getElementById('btn-a');
+  btn.disabled = true; btn.textContent = '…';
+  const r = await fetch('/analyze', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text:t}) });
+  const d = await r.json();
+  btn.disabled = false; btn.textContent = 'Analyze';
+  const area = document.getElementById('result');
+  area.style.display = 'block';
+  const lbl = document.getElementById('r-lbl');
+  lbl.textContent = d.label; lbl.className = 'badge ' + d.label;
+  document.getElementById('r-pol').textContent = (d.polarity >= 0 ? '+' : '') + d.polarity;
+  document.getElementById('r-sub').textContent = d.subjectivity;
+  document.getElementById('r-sc').textContent  = d.score;
+  const bar = document.getElementById('r-bar');
+  const pct = Math.round(((d.polarity + 1) / 2) * 100);
+  bar.style.width = pct + '%';
+  bar.style.background = d.label === 'Positive' ? '#6e9e84' : d.label === 'Negative' ? '#b5726a' : '#8a8ea8';
+  area.classList.remove('fade-up'); void area.offsetWidth; area.classList.add('fade-up');
+}
+
+// ── CSV UPLOAD ────────────────────────────────────────────────────────────
+let uploadedRows = [];
+let uploadedCharts = {};
+
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+document.getElementById('file-input').addEventListener('change', e => handleFile(e.target.files[0]));
+
+async function handleFile(file) {
+  if (!file) return;
+  dz.querySelector('.drop-title').textContent = 'Analysing ' + file.name + '…';
+  const fd = new FormData(); fd.append('file', file);
+  const res = await fetch('/upload-csv', { method: 'POST', body: fd });
+  const d = await res.json();
+  if (d.error) { alert(d.error); return; }
+
+  uploadedRows = d.all;
+  dz.querySelector('.drop-title').textContent = '✓ ' + file.name;
+
+  // Summary KPIs
+  const sumEl = document.getElementById('up-summary');
+  sumEl.innerHTML = `
+    <div class="up-kpi"><div class="v">${d.total}</div><div class="l">Rows processed</div></div>
+    <div class="up-kpi"><div class="v" style="color:var(--pos)">${d.counts.Positive}</div><div class="l">Positive</div></div>
+    <div class="up-kpi"><div class="v" style="color:var(--neu)">${d.counts.Neutral}</div><div class="l">Neutral</div></div>
+    <div class="up-kpi"><div class="v" style="color:var(--neg)">${d.counts.Negative}</div><div class="l">Negative</div></div>
+    <div class="up-kpi"><div class="v">${d.text_col}</div><div class="l">Text column</div></div>
+  `;
+
+  // Destroy old charts
+  if (uploadedCharts.sent) uploadedCharts.sent.destroy();
+  if (uploadedCharts.pol) uploadedCharts.pol.destroy();
+
+  // Sentiment donut
+  uploadedCharts.sent = new Chart(document.getElementById('c-up-sent'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(d.counts),
+      datasets: [{ data: Object.values(d.counts),
+        backgroundColor: Object.keys(d.counts).map(k => SENT_COLORS[k]),
+        borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: { cutout: '65%', plugins: legendStyle }
+  });
+
+  // Polarity bar chart (buckets)
+  const polBuckets = { '< -0.5': 0, '-0.5–0': 0, '0': 0, '0–0.5': 0, '> 0.5': 0 };
+  uploadedRows.forEach(r => {
+    const p = parseFloat(r.bv_polarity);
+    if (p < -0.5) polBuckets['< -0.5']++;
+    else if (p < 0) polBuckets['-0.5–0']++;
+    else if (p === 0) polBuckets['0']++;
+    else if (p <= 0.5) polBuckets['0–0.5']++;
+    else polBuckets['> 0.5']++;
+  });
+  uploadedCharts.pol = new Chart(document.getElementById('c-up-pol'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(polBuckets),
+      datasets: [{ data: Object.values(polBuckets),
+        backgroundColor: ['#b5726a','#c4948a','#8a8ea8','#8ab49a','#6e9e84'],
+        borderRadius: 7, borderSkipped: false }]
+    },
+    options: { plugins: { legend: { display: false } },
+      scales: { x: { ticks: tickStyle, grid: gridStyle }, y: { ticks: tickStyle, grid: gridStyle } } }
+  });
+
+  // Preview table
+  const cols = Object.keys(d.preview[0] || {});
+  const displayCols = cols.filter(c => ['bv_sentiment','bv_polarity','bv_subjectivity'].includes(c) || cols.indexOf(c) < 4);
+  document.getElementById('up-head').innerHTML = '<tr>' + displayCols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  document.getElementById('up-body').innerHTML = d.preview.map(row =>
+    '<tr>' + displayCols.map(c => {
+      const v = row[c] ?? '';
+      if (c === 'bv_sentiment') return `<td><span class="chip-s ${v}">${v}</span></td>`;
+      const s = String(v); return `<td title="${s}">${s.length > 60 ? s.slice(0,60)+'…' : s}</td>`;
+    }).join('') + '</tr>'
+  ).join('');
+
+  document.getElementById('upload-result').style.display = 'block';
+  document.getElementById('upload-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────
+async function exportSummary() {
+  const res = await fetch('/export', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ mode:'summary', source:'dataset' }) });
+  downloadBlob(await res.blob(), 'brandvoice_report.csv');
+}
+
+async function exportFull() {
+  if (!uploadedRows.length) return;
+  const res = await fetch('/export', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ mode:'full', rows: uploadedRows }) });
+  downloadBlob(await res.blob(), 'brandvoice_analysed.csv');
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Node
+node_modules/
+cloudvision-ai/dist/
+*.log
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
